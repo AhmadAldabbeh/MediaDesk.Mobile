@@ -1,0 +1,162 @@
+<Window x:Class="MediaDesk.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MediaDesk" Width="1150" Height="720" MinWidth="820" MinHeight="540"
+        WindowStartupLocation="CenterScreen" Background="#F5F7FB" Foreground="#172C48"
+        FontFamily="Segoe UI" FontSize="14">
+    <Window.Icon><BitmapImage UriSource="MediaDesk.ico"/></Window.Icon>
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="11,7"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#154781"/>
+            <Setter Property="Background" Value="#EAF2FF"/>
+            <Setter Property="BorderBrush" Value="#D5E4F7"/>
+        </Style>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Tile" CornerRadius="7" Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" Margin="4,0"
+                                           VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Opacity" Value=".75"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Tile" Property="Opacity" Value=".43"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="#1764D5"/>
+                                <Setter TargetName="Tile" Property="BorderThickness" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <DockPanel x:Name="Shell">
+        <Border DockPanel.Dock="Top" Background="#123258" Padding="18,12">
+            <DockPanel>
+
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="MediaDesk.ico" Height="30" Width="30"/>
+                    <TextBlock Text="MediaDesk" Foreground="White" FontSize="21" FontWeight="SemiBold" Margin="9,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E0EAF7" BorderThickness="0,0,0,1" Padding="14,8">
+            <WrapPanel>
+                <Button x:Name="DownloadTab" Style="{StaticResource ToolButton}" Tag="&#xE896;" Click="ShowDownloads"/>
+                <Button x:Name="ConvertTab" Style="{StaticResource ToolButton}" Tag="&#xE8AB;" Click="ShowConversion"/>
+                <Button x:Name="StartButton" Style="{StaticResource ToolButton}" Tag="&#xE768;" Click="StartSelected"/>
+                <Button x:Name="StartQueue" Style="{StaticResource ToolButton}" Tag="&#xE895;" Click="RunQueue"/>
+                <Button x:Name="StopButton" Style="{StaticResource ToolButton}" Tag="&#xE71A;" Click="StopDownloads"/>
+                <Button x:Name="RemoveButton" Style="{StaticResource ToolButton}" Tag="&#xE74D;" Click="RemoveSelected"/>
+                <Button x:Name="ClearButton" Style="{StaticResource ToolButton}" Tag="&#xE894;" Click="ClearCompleted"/>
+                <Button x:Name="OpenButton" Style="{StaticResource ToolButton}" Tag="&#xE8DA;" Click="OpenOutput"/>
+                <Button x:Name="ScheduleButton" Style="{StaticResource ToolButton}" Tag="&#xE823;" Click="ScheduleDownloads"/>
+                <Button x:Name="SettingsButton" Style="{StaticResource ToolButton}" Tag="&#xE713;" Click="ShowSettings"/>
+            </WrapPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="#EAF2FF" Padding="18,9">
+            <DockPanel>
+                <ProgressBar x:Name="Progress" DockPanel.Dock="Right" Width="140" Height="6" Foreground="#1764D5"/>
+                <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,0,10,0"/>
+            </DockPanel>
+        </Border>
+        <Grid Margin="18">
+            <Grid x:Name="DownloadForm">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Label x:Name="LinkLabel" Target="{Binding ElementName=Link}" Padding="4,0,4,5"/>
+                    <TextBox Grid.Row="1" x:Name="Link" MinHeight="44" FontSize="16"
+                             Padding="11,6" Margin="3" VerticalContentAlignment="Center"
+                             FlowDirection="LeftToRight" AutomationProperties.LabeledBy="{Binding ElementName=LinkLabel}"/>
+                    <Button Grid.Row="1" Grid.Column="1" x:Name="DownloadButton" Click="Download"
+                            Style="{StaticResource ToolButton}" Tag="&#xE710;" Background="#1764D5" Foreground="White"/>
+                </Grid>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="175"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Background="White" BorderBrush="#DCE6F2" BorderThickness="1" CornerRadius="8" Padding="9" Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="16" Margin="5,5,5,10"/>
+                            <ListBox x:Name="Filters" SelectedIndex="0" SelectionChanged="FilterDownloads" BorderThickness="0"/>
+                        </StackPanel>
+                    </Border>
+                    <DataGrid Grid.Column="1" x:Name="Downloads" AutoGenerateColumns="False" CanUserAddRows="False"
+                              IsReadOnly="True" SelectionMode="Single" AlternatingRowBackground="#F2F7FF"
+                              Background="White" BorderBrush="#DCE6F2" GridLinesVisibility="Horizontal"
+                              SelectionChanged="SelectDownload" MouseDoubleClick="ShowSelectedDownloadDetails" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn x:Name="NameColumn" Binding="{Binding Name}" Width="2*"/>
+                            <DataGridTextColumn x:Name="StatusColumn" Binding="{Binding Status}" Width="*"/>
+                            <DataGridTextColumn x:Name="ProgressColumn" Binding="{Binding Percent}" Width=".7*"/>
+                            <DataGridTextColumn x:Name="SizeColumn" Binding="{Binding Size}" Width=".8*"/>
+                            <DataGridTextColumn x:Name="TypeColumn" Binding="{Binding Source}" Width=".75*"/>
+                            <DataGridTextColumn x:Name="TimeColumn" Binding="{Binding Added, StringFormat=g}" Width="1.15*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+                <TextBox Grid.Row="2" x:Name="Details" TextWrapping="Wrap" IsReadOnly="True" MaxHeight="110"
+                         VerticalScrollBarVisibility="Auto" Padding="9" Margin="0,10,0,0" BorderBrush="#DCE6F2"/>
+            </Grid>
+            <ScrollViewer x:Name="SettingsPane" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel MaxWidth="670" HorizontalAlignment="Stretch">
+                    <TextBlock x:Name="SettingsHeading" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                    <Label x:Name="LanguageLabel" Target="{Binding ElementName=LanguageSelector}"/>
+                <ComboBox x:Name="LanguageSelector" Width="155" HorizontalAlignment="Left" Padding="6"
+                          FlowDirection="LeftToRight" SelectedIndex="0"
+                          AutomationProperties.Name="Language">
+                    <ComboBoxItem>العربية</ComboBoxItem><ComboBoxItem>English</ComboBoxItem><ComboBoxItem>Deutsch</ComboBoxItem>
+                </ComboBox>
+                    <Label x:Name="DownloadFolderLabel" Target="{Binding ElementName=DownloadFolderBox}"/>
+                    <DockPanel Margin="0,0,0,12">
+                        <Button x:Name="DownloadFolderBrowse" Click="BrowseDownloadFolder" DockPanel.Dock="Right"/>
+                        <TextBox x:Name="DownloadFolderBox" IsReadOnly="True" Padding="8" FlowDirection="LeftToRight"/>
+                    </DockPanel>
+                    <Label x:Name="EngineLabel" Target="{Binding ElementName=Engine}"/>
+                    <DockPanel>
+                        <Button x:Name="EngineBrowse" Click="BrowseEngine" DockPanel.Dock="Right"/>
+                        <TextBox x:Name="Engine" Text="ffmpeg" Padding="8" FlowDirection="LeftToRight"/>
+                    </DockPanel>
+                </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer x:Name="ConvertForm" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel MaxWidth="670">
+                    <TextBlock x:Name="ConvertHeading" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                    <Label x:Name="FormatLabel" Target="{Binding ElementName=Format}"/>
+                    <ComboBox x:Name="Format" SelectedIndex="0" Width="130" HorizontalAlignment="Left" Padding="8">
+                        <ComboBoxItem>MP4</ComboBoxItem><ComboBoxItem>WebM</ComboBoxItem>
+                        <ComboBoxItem>MP3</ComboBoxItem><ComboBoxItem>WAV</ComboBoxItem>
+                    </ComboBox>
+                    <StackPanel Orientation="Horizontal" Margin="0,12">
+                        <Button x:Name="ConvertButton" Click="ConvertFiles" Style="{StaticResource ToolButton}"
+                                Tag="&#xE8AB;" Background="#1764D5" Foreground="White"/>
+                        <Button x:Name="CancelButton" Click="Cancel" IsEnabled="False"/>
+                    </StackPanel>
+                    <ListBox x:Name="Activity" MaxHeight="240" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Padding="0,4"/></DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

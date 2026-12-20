@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+/MediaDesk.Windows/Tools/ffmpeg/ffmpeg.exe
+/MediaDesk.Windows/Tools/yt-dlp/yt-dlp.exe
+/MediaDesk.Windows/Tools/node/node.exe

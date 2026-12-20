@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MediaDesk.Core\MediaDesk.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>MediaDesk.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup><Resource Include="MediaDesk.ico"/></ItemGroup>
+  <ItemGroup Condition="Exists('Tools/ffmpeg/ffmpeg.exe')">
+    <Content Include="Tools/ffmpeg/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <ItemGroup Condition="Exists('Tools/yt-dlp/yt-dlp.exe')">
+    <Content Include="Tools/yt-dlp/*" Exclude="Tools/yt-dlp/*.download" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <ItemGroup Condition="Exists('Tools/node/node.exe')">
+    <Content Include="Tools/node/node.exe;Tools/node/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>
+
+

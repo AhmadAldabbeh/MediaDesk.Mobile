@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "MediaDesk.Windows",
+    "Projects": [
+      {
+        "Path": "MediaDesk.Windows\\MediaDesk.Windows.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

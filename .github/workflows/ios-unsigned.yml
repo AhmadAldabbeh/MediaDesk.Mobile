@@ -1,0 +1,33 @@
+name: MediaDesk iOS unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+      - name: Install iOS workload
+        run: |
+          xcodebuild -version
+          dotnet workload install maui-ios --skip-manifest-update
+      - name: Publish an unsigned iPhone app
+        run: |
+          dotnet publish MediaDesk.Mobile/MediaDesk.Mobile.csproj \
+            -f net11.0-ios -c Release -r ios-arm64 \
+            -p:MobileTargetFrameworks=net11.0-ios \
+            -p:EnableCodeSigning=false -p:BuildIpa=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MediaDesk-iOS-unsigned
+          path: MediaDesk.Mobile/bin/Release/net11.0-ios/ios-arm64/**/*.ipa
+          if-no-files-found: error
